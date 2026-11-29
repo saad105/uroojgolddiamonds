@@ -3,7 +3,8 @@ import { CircleCheckBigIcon, FileTextIcon, ShieldCheckIcon, XIcon } from 'lucide
 import { CONFIG } from '../data/store.js';
 import { formatINR } from '../lib/format.js';
 
-const PriceBreakupModal = ({ product, isOpen, onClose }) => {
+const PriceBreakupModal = ({ product, isOpen, onClose, rates }) => {
+  const liveRate = rates || CONFIG.liveGoldRate;
   if (!isOpen || !product) {
     return null;
   }
@@ -12,7 +13,7 @@ const PriceBreakupModal = ({ product, isOpen, onClose }) => {
     d = product.netGoldWeight || product.approxWeight || '10.00g',
     u = parseFloat(d) || c,
     m = Math.max(0, c - u),
-    p = product.purity === '18K' ? CONFIG.liveGoldRate.karat18 : CONFIG.liveGoldRate.karat22,
+    p = product.purity === '18K' ? liveRate.karat18 : liveRate.karat22,
     x = u * p,
     b = product.type === 'diamond' || product.type === 'solitaire' || !!product.diamondDetails;
   let g = 0;

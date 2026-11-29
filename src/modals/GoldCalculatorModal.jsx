@@ -2,8 +2,10 @@ import React, { useState } from 'react';
 import { CalculatorIcon, MessageCircleIcon, ShieldCheckIcon, TrendingUpIcon, XIcon } from 'lucide-react';
 import { CONFIG } from '../data/store.js';
 import { formatINR, whatsappLink } from '../lib/format.js';
+import RateValue from '../components/RateValue.jsx';
 
-const GoldCalculatorModal = ({ isOpen, onClose, rates }) => {
+const GoldCalculatorModal = ({ isOpen, onClose, rates, loading }) => {
+  const fmt = (n) => (loading ? <RateValue loading /> : formatINR(n));
   const [l, c] = useState(10),
     [d, u] = useState('22K'),
     [m, p] = useState('buy');
@@ -46,26 +48,28 @@ const GoldCalculatorModal = ({ isOpen, onClose, rates }) => {
           <div className="flex items-center gap-4">
             <div>
               <span className="text-[#DFCA8F] text-[10px] uppercase tracking-wider block">22K (916) Gold</span>
-              <span className="font-serif text-sm font-bold text-white">{formatINR(x.karat22)}/g</span>
+              <span className="font-serif text-sm font-bold text-white">{fmt(x.karat22)}/g</span>
             </div>
             <div className="h-6 w-px bg-white/20" />
             <div>
               <span className="text-[#DFCA8F] text-[10px] uppercase tracking-wider block">24K (999) Pure</span>
-              <span className="font-serif text-sm font-bold text-white">{formatINR(x.karat24)}/g</span>
+              <span className="font-serif text-sm font-bold text-white">{fmt(x.karat24)}/g</span>
             </div>
             <div className="h-6 w-px bg-white/20" />
             <div>
               <span className="text-[#DFCA8F] text-[10px] uppercase tracking-wider block">18K Gold</span>
-              <span className="font-serif text-sm font-bold text-white">{formatINR(x.karat18)}/g</span>
+              <span className="font-serif text-sm font-bold text-white">{fmt(x.karat18)}/g</span>
             </div>
           </div>
           <div className="text-right">
-            <span className="text-[10px] text-emerald-400 flex items-center justify-end gap-1 font-medium">
-              <TrendingUpIcon className="w-3 h-3" />
-              {' +'}
-              {formatINR(x.change22)}/g today
-            </span>
-            <span className="text-[9px] text-[#EDE5D7]/60 block">{x.lastUpdated}</span>
+            {!loading && x.change22 !== null && x.change22 !== undefined && Number(x.change22) !== 0 && (
+              <span className="text-[10px] text-emerald-400 flex items-center justify-end gap-1 font-medium">
+                <TrendingUpIcon className="w-3 h-3" />
+                {' +'}
+                {formatINR(x.change22)}/g today
+              </span>
+            )}
+            <span className="text-[9px] text-[#EDE5D7]/60 block">{loading ? 'Fetching live rate…' : `Updated ${x.lastUpdated || ''}`}</span>
           </div>
         </div>
         <div className="p-6 space-y-6 text-[#171A19]">
@@ -133,24 +137,24 @@ const GoldCalculatorModal = ({ isOpen, onClose, rates }) => {
               <span>
                 Pure Bullion Value ({l}
                 {'g × '}
-                {formatINR(b)})
+                {fmt(b)})
               </span>
-              <span className="font-mono font-semibold text-[#071F1B]">{formatINR(g)}</span>
+              <span className="font-mono font-semibold text-[#071F1B]">{fmt(g)}</span>
             </div>
             {m === 'buy' ? (
               <>
                 <div className="flex justify-between items-center text-[#6B6862]">
                   <span>Artisanal Making Charges</span>
-                  <span className="font-mono font-semibold text-[#071F1B]">+{formatINR(v)}</span>
+                  <span className="font-mono font-semibold text-[#071F1B]">+{fmt(v)}</span>
                 </div>
                 <div className="flex justify-between items-center text-[#6B6862]">
                   <span>Statutory GST (3% HSN 7113)</span>
-                  <span className="font-mono font-semibold text-[#071F1B]">+{formatINR(w)}</span>
+                  <span className="font-mono font-semibold text-[#071F1B]">+{fmt(w)}</span>
                 </div>
                 <div className="h-px bg-[#EDE5D7] my-1" />
                 <div className="flex justify-between items-center text-sm font-serif font-bold text-[#071F1B]">
                   <span>Estimated Total Amount</span>
-                  <span className="text-lg text-[#071F1B]">{formatINR(C)}</span>
+                  <span className="text-lg text-[#071F1B]">{fmt(C)}</span>
                 </div>
               </>
             ) : (
@@ -162,7 +166,7 @@ const GoldCalculatorModal = ({ isOpen, onClose, rates }) => {
                 <div className="h-px bg-[#EDE5D7] my-1" />
                 <div className="flex justify-between items-center text-sm font-serif font-bold text-[#071F1B]">
                   <span>Total Exchange Credit Value</span>
-                  <span className="text-lg text-[#25D366] font-bold">{formatINR(g)}</span>
+                  <span className="text-lg text-[#25D366] font-bold">{fmt(g)}</span>
                 </div>
               </>
             )}

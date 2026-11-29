@@ -1196,4 +1196,5 @@ export const DEFAULT_RATES = Object.assign({}, CONFIG.liveGoldRate, {
   buying22K: 6890,
   platinumSelling: 7300,
   platinumBuying: 6300,
+  fetchFromMalabar: true, // show Malabar's live rate; set false in admin to use the manual rates
 });

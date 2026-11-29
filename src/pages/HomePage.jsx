@@ -35,6 +35,7 @@ const HomePage = ({
   wishlistIds,
   products,
   liveRates,
+  ratesLoading,
   onOpenAdmin,
 }) => {
   const [E, S] = useState('ALL'),
@@ -623,7 +624,7 @@ const HomePage = ({
         </div>
       </section>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <LiveRateBar onOpenCalculator={onOpenGoldCalculator} onOpenPromises={onOpenPromises} rates={liveRates} />
+        <LiveRateBar onOpenCalculator={onOpenGoldCalculator} onOpenPromises={onOpenPromises} rates={liveRates} loading={ratesLoading} />
       </section>
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-8">
         <div className="bg-[#071F1B] rounded-3xl p-8 sm:p-14 text-[#F7F3EA] border-2 border-[#C6A15B] relative overflow-hidden shadow-2xl">

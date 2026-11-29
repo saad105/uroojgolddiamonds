@@ -58,6 +58,7 @@ import {
   setAdminSessionState,
   syncFromCloud,
   verifyAdminPin,
+  subscribeStore,
 } from '../lib/store.js';
 import {
   clearSupabaseCredentials,
@@ -79,6 +80,7 @@ import {
   PURITY_OPTIONS,
   SAMPLE_IMAGES,
 } from '../data/adminOptions.js';
+import MalabarRateToggle from './MalabarRateToggle.jsx';
 import { CONFIG } from '../data/store.js';
 import { formatINR } from '../lib/format.js';
 
@@ -166,6 +168,25 @@ const AdminPanel = ({ isOpen, onClose, onProductsUpdated }) => {
         Si(Math.max(0, 5 - Q.failedAttempts));
       }
     }
+  }, [isOpen]);
+  // The admin can open before the cloud data has loaded. Refresh the rates / welcome screen /
+  // offers forms when fresh data arrives, unless the admin has already started editing them,
+  // so a "Save" can never overwrite the live values with stale defaults.
+  const loadedForms = useRef({});
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    loadedForms.current = { rates: getRates(), announcement: getAnnouncement(), offers: getOffers() };
+    const refresh = (current, key, fresh) => {
+      const loaded = loadedForms.current[key];
+      if (loaded && JSON.stringify(current) !== JSON.stringify(loaded)) return current; // being edited
+      loadedForms.current[key] = fresh;
+      return fresh;
+    };
+    return subscribeStore(() => {
+      zt((cur) => refresh(cur, 'rates', getRates()));
+      is((cur) => refresh(cur, 'announcement', getAnnouncement()));
+      $t((cur) => refresh(cur, 'offers', getOffers()));
+    });
   }, [isOpen]);
   useEffect(() => {
     if (!Xs || gt <= 0) {
@@ -1203,10 +1224,28 @@ CREATE POLICY "Allow Updates Product Images" ON storage.objects FOR UPDATE USING
                       Instantly updates the rate ticker, gold savings calculator, and welcome screen.
                     </p>
                   </div>
+                  <MalabarRateToggle
+                    enabled={nt.fetchFromMalabar !== false}
+                    onChange={(on) => {
+                      const next = { ...nt, fetchFromMalabar: on };
+                      zt(next);
+                      saveRates(next);
+                      Ge(
+                        on
+                          ? 'Live Malabar rate enabled. The website now shows Malabar’s current gold rate.'
+                          : 'Malabar rate disabled. The website now shows your manual rates.',
+                      );
+                    }}
+                  />
                   <form
                     onSubmit={to}
                     className="bg-white p-3.5 sm:p-6 rounded-xl border border-stone-200 shadow-sm space-y-4 sm:space-y-5"
                   >
+                    {nt.fetchFromMalabar !== false && (
+                      <p className="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                        Manual rates (used when “Fetch from Malabar” is off or Malabar can’t be reached).
+                      </p>
+                    )}
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div className="p-3 rounded-xl bg-amber-50/40 border border-amber-200/80 space-y-1.5">
                         <div className="flex items-center justify-between">

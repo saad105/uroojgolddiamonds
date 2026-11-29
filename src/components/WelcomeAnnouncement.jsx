@@ -3,6 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRightIcon, ClockIcon, MapPinIcon, MessageCircleIcon, ShieldCheckIcon, SparklesIcon, XIcon } from 'lucide-react';
 import { CONFIG, DEFAULT_ANNOUNCEMENT } from '../data/store.js';
 import { whatsappLink } from '../lib/format.js';
+import RateValue from './RateValue.jsx';
 
 export const ANNOUNCEMENT_DISMISSED_KEY = 'urooj_announcement_overlay_dismissed';
 
@@ -80,7 +81,7 @@ const OrnamentDivider = ({ className }) => (
   </div>
 );
 
-const WelcomeAnnouncement = ({ data = DEFAULT_ANNOUNCEMENT, isOpen, onClose }) => {
+const WelcomeAnnouncement = ({ data = DEFAULT_ANNOUNCEMENT, isOpen, onClose, loading }) => {
   const [l, c] = useState(() => {
       try {
         return sessionStorage.getItem(ANNOUNCEMENT_DISMISSED_KEY) !== 'true';
@@ -229,7 +230,11 @@ const WelcomeAnnouncement = ({ data = DEFAULT_ANNOUNCEMENT, isOpen, onClose }) =
                       <div className="text-[9px] sm:text-[10px] font-sans tracking-wider text-[#EDE5D7]/80 uppercase truncate">
                         {m.label}
                       </div>
-                      <div className="text-xs sm:text-sm font-mono font-bold text-[#DFCA8F] mt-0.5">{m.rate}</div>
+                      <div className="text-xs sm:text-sm font-mono font-bold text-[#DFCA8F] mt-0.5">
+                        <RateValue loading={loading && /22K.*SELLING|18K|24K/i.test(m.label || '')} width="w-14">
+                          {m.rate}
+                        </RateValue>
+                      </div>
                     </div>
                   ))}
                 </div>

@@ -23,6 +23,7 @@ import AccountModal from './modals/AccountModal.jsx';
 import SearchModal from './modals/SearchModal.jsx';
 import PoliciesPage from './pages/PoliciesPage.jsx';
 import { DEFAULT_POLICY_SECTION, PAGE_TITLES, parseLocation, pathFor, setPath } from './lib/routes.js';
+import { useEffectiveRates } from './lib/liveRates.js';
 import FloatingActions from './components/FloatingActions.jsx';
 import WelcomeAnnouncement from './components/WelcomeAnnouncement.jsx';
 import AdminPanel from './admin/AdminPanel.jsx';
@@ -33,9 +34,15 @@ function App() {
     [initialCategory, setInitialCategory] = useState(undefined),
     [isAdminOpen, setIsAdminOpen] = useState(false),
     [products, setProducts] = useState(() => getProducts()),
-    [liveRates, setLiveRates] = useState(() => getRates()),
+    [manualRates, setLiveRates] = useState(() => getRates()),
     [offersConfig, setOffersConfig] = useState(() => getOffers()),
-    [announcement, setAnnouncement] = useState(() => getAnnouncement());
+    [storedAnnouncement, setAnnouncement] = useState(() => getAnnouncement());
+  // Rates shown on the site: Malabar's live rate when "Fetch from Malabar" is on, else the manual rates
+  const {
+    rates: liveRates,
+    announcement,
+    loading: ratesLoading,
+  } = useEffectiveRates(manualRates, storedAnnouncement);
   useEffect(() => {
     const J = () => {
         setProducts(getProducts());
@@ -362,6 +369,7 @@ function App() {
         onOpenVideoCall={() => openVideoCall()}
         onOpenAdmin={() => setIsAdminOpen(true)}
         liveRates={liveRates}
+        ratesLoading={ratesLoading}
         offersConfig={offersConfig}
       />
       <main className="flex-1">
@@ -381,6 +389,7 @@ function App() {
             wishlistIds={wishlistIds}
             products={products}
             liveRates={liveRates}
+            ratesLoading={ratesLoading}
             onOpenAdmin={() => setIsAdminOpen(true)}
           />
         )}
@@ -474,11 +483,17 @@ function App() {
         product={priceBreakupProduct}
         isOpen={!!priceBreakupProduct}
         onClose={() => setPriceBreakupProduct(null)}
+        rates={liveRates}
       />
-      <GoldCalculatorModal isOpen={isCalculatorOpen} onClose={() => setIsCalculatorOpen(false)} rates={liveRates} />
+      <GoldCalculatorModal
+        isOpen={isCalculatorOpen}
+        onClose={() => setIsCalculatorOpen(false)}
+        rates={liveRates}
+        loading={ratesLoading}
+      />
       <SizeGuideModal isOpen={isSizeGuideOpen} onClose={() => setIsSizeGuideOpen(false)} initialTab={sizeGuideTab} />
       <VideoCallModal isOpen={isVideoCallOpen} onClose={() => setIsVideoCallOpen(false)} product={videoCallProduct} />
-      <SavingsPlanModal isOpen={isSavingsPlanOpen} onClose={() => setIsSavingsPlanOpen(false)} />
+      <SavingsPlanModal isOpen={isSavingsPlanOpen} onClose={() => setIsSavingsPlanOpen(false)} rates={liveRates} />
       <AppointmentModal
         isOpen={isAppointmentOpen}
         onClose={() => setIsAppointmentOpen(false)}
@@ -525,7 +540,7 @@ function App() {
         products={products}
       />
       <FloatingActions />
-      <WelcomeAnnouncement isOpen={showAnnouncement} onClose={closeAnnouncement} data={announcement} />
+      <WelcomeAnnouncement isOpen={showAnnouncement} onClose={closeAnnouncement} data={announcement} loading={ratesLoading} />
       <AdminPanel isOpen={isAdminOpen} onClose={() => setIsAdminOpen(false)} />
     </div>
   );

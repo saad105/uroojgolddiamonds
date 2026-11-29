@@ -3,13 +3,13 @@ import { CheckIcon, GiftIcon, MessageCircleIcon, XIcon } from 'lucide-react';
 import { CONFIG } from '../data/store.js';
 import { formatINR, whatsappLink } from '../lib/format.js';
 
-const SavingsPlanModal = ({ isOpen, onClose }) => {
+const SavingsPlanModal = ({ isOpen, onClose, rates }) => {
   const [r, l] = useState(5e3);
   if (!isOpen) {
     return null;
   }
   const c = CONFIG.swarnaNidhi,
-    d = CONFIG.liveGoldRate.karat22,
+    d = (rates || CONFIG.liveGoldRate).karat22,
     u = r * c.durationMonths,
     m = u * 0.15,
     p = u + m,

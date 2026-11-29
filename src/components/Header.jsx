@@ -34,6 +34,7 @@ const Header = ({
   wishlistCount,
   cartCount,
   liveRates,
+  ratesLoading,
   offersConfig,
 }) => {
   const { user, profile } = useAuth(),
@@ -96,7 +97,7 @@ const Header = ({
   return (
     <header className="sticky top-0 z-40 w-full transition-all duration-300">
       {onOpenGoldCalculator && (
-        <LiveRateBar onOpenCalculator={onOpenGoldCalculator} onOpenPromises={onOpenPromises} rates={liveRates} />
+        <LiveRateBar onOpenCalculator={onOpenGoldCalculator} onOpenPromises={onOpenPromises} rates={liveRates} loading={ratesLoading} />
       )}
       <div className="bg-[#071F1B] text-[#F7F3EA] text-xs py-1.5 px-4 border-b border-[#C6A15B]/20">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
